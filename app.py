@@ -953,12 +953,241 @@ def examiner_evaluate_booking(booking_id):
     )
 
 
+# -------------------- STUDENT ROUTES (MILESTONE 5) --------------------
+
+def is_student():
+    return (
+        current_user.is_authenticated
+        and current_user.role == "Student"
+        and current_user.is_active
+    )
+
+
+def is_booking_open(exam):
+    if exam.status != "Booking Open":
+        return False
+    now = datetime.now()
+    if exam.slot_booking_start and now < exam.slot_booking_start:
+        return False
+    if exam.slot_booking_end and now > exam.slot_booking_end:
+        return False
+    return True
+
+
+def can_cancel_booking(booking):
+    if booking.status != "Booked":
+        return False
+    exam = booking.slot.examination
+    if exam.status != "Booking Open":
+        return False
+    if exam.slot_booking_end and datetime.now() > exam.slot_booking_end:
+        return False
+    return True
+
+
 @app.route("/student/dashboard")
 @login_required
 def student_dashboard():
-    if current_user.role != "Student":
+    if not is_student():
         return render_template("403.html"), 403
-    return render_template("student_dashboard.html")
+
+    my_bookings = Booking.query.filter_by(student_id=current_user.id).all()
+    upcoming = []
+    completed_count = 0
+    for b in my_bookings:
+        if b.status == "Booked":
+            upcoming.append(b)
+        elif b.status == "Completed":
+            completed_count += 1
+
+    upcoming.sort(key=lambda b: (b.slot.date, b.slot.start_time))
+    open_exams_count = Examination.query.filter_by(status="Booking Open").count()
+
+    return render_template(
+        "student_dashboard.html",
+        upcoming=upcoming,
+        total_bookings=len(my_bookings),
+        completed_count=completed_count,
+        open_exams_count=open_exams_count,
+    )
+
+
+@app.route("/student/profile", methods=["GET", "POST"])
+@login_required
+def student_profile():
+    if not is_student():
+        return render_template("403.html"), 403
+
+    if request.method == "POST":
+        current_user.name = request.form.get("name", "").strip()
+        current_user.department = request.form.get("department", "").strip()
+        current_user.contact_details = request.form.get("contact_details", "").strip()
+        db.session.commit()
+        flash("Profile updated.")
+        return redirect(url_for("student_profile"))
+
+    return render_template("student_profile.html")
+
+
+@app.route("/student/examinations")
+@login_required
+def student_examinations():
+    if not is_student():
+        return render_template("403.html"), 403
+
+    q = request.args.get("q", "").strip().lower()
+    course_id = request.args.get("course_id", "").strip()
+    exam_type = request.args.get("exam_type", "").strip().lower()
+
+    all_exams = Examination.query.order_by(Examination.id.desc()).all()
+    exams = []
+    for e in all_exams:
+        if q and q not in e.name.lower() and q not in e.course.course_name.lower() and q not in e.course.course_code.lower():
+            continue
+        if course_id and str(e.course_id) != course_id:
+            continue
+        if exam_type and exam_type not in e.examination_type.lower():
+            continue
+        exams.append(e)
+
+    courses = Course.query.all()
+    return render_template(
+        "student_examinations.html",
+        exams=exams,
+        courses=courses,
+        q=request.args.get("q", ""),
+        selected_course=course_id,
+        exam_type=request.args.get("exam_type", ""),
+        is_booking_open=is_booking_open,
+    )
+
+
+@app.route("/student/examinations/<int:exam_id>/slots")
+@login_required
+def student_exam_slots(exam_id):
+    if not is_student():
+        return render_template("403.html"), 403
+
+    exam = db.get_or_404(Examination, exam_id)
+    slots = ExaminationSlot.query.filter_by(examination_id=exam.id).order_by(
+        ExaminationSlot.date.asc(), ExaminationSlot.start_time.asc()
+    ).all()
+
+    already_booked = False
+    for b in Booking.query.filter_by(student_id=current_user.id).all():
+        if b.slot.examination_id == exam.id and b.status != "Cancelled":
+            already_booked = True
+            break
+
+    return render_template(
+        "student_exam_slots.html",
+        exam=exam,
+        slots=slots,
+        booking_open=is_booking_open(exam),
+        already_booked=already_booked,
+    )
+
+
+@app.route("/student/slots/<int:slot_id>/book", methods=["POST"])
+@login_required
+def student_book_slot(slot_id):
+    if not is_student():
+        return render_template("403.html"), 403
+
+    slot = db.get_or_404(ExaminationSlot, slot_id)
+    exam = slot.examination
+
+    if not is_booking_open(exam):
+        flash("Slot booking is closed for this examination.")
+        return redirect(url_for("student_exam_slots", exam_id=exam.id))
+
+    if slot.available_seats <= 0 or slot.status == "Full":
+        flash("This examination slot is already full.")
+        return redirect(url_for("student_exam_slots", exam_id=exam.id))
+
+    # Prevent duplicate booking for the same examination
+    my_bookings = Booking.query.filter_by(student_id=current_user.id).all()
+    for b in my_bookings:
+        if b.slot.examination_id == exam.id and b.status != "Cancelled":
+            flash("You have already booked a slot for this examination.")
+            return redirect(url_for("student_exam_slots", exam_id=exam.id))
+
+    # Reactivate if student previously cancelled this exact slot, else create new booking
+    existing_same_slot = Booking.query.filter_by(
+        student_id=current_user.id, slot_id=slot.id
+    ).first()
+    if existing_same_slot:
+        existing_same_slot.status = "Booked"
+        existing_same_slot.booking_date = datetime.utcnow()
+    else:
+        booking = Booking(
+            student_id=current_user.id,
+            slot_id=slot.id,
+            status="Booked",
+        )
+        db.session.add(booking)
+
+    slot.available_seats -= 1
+    if slot.available_seats <= 0:
+        slot.available_seats = 0
+        slot.status = "Full"
+
+    db.session.commit()
+    flash("Slot booked successfully!")
+    return redirect(url_for("student_bookings"))
+
+
+@app.route("/student/bookings")
+@login_required
+def student_bookings():
+    if not is_student():
+        return render_template("403.html"), 403
+
+    bookings = Booking.query.filter_by(student_id=current_user.id).order_by(
+        Booking.booking_date.desc()
+    ).all()
+    return render_template(
+        "student_bookings.html",
+        bookings=bookings,
+        can_cancel_booking=can_cancel_booking,
+    )
+
+
+@app.route("/student/bookings/<int:booking_id>/cancel", methods=["POST"])
+@login_required
+def student_cancel_booking(booking_id):
+    if not is_student():
+        return render_template("403.html"), 403
+
+    booking = db.get_or_404(Booking, booking_id)
+    if booking.student_id != current_user.id:
+        return render_template("403.html"), 403
+
+    if not can_cancel_booking(booking):
+        flash("Cannot cancel booking after the booking deadline or once completed.")
+        return redirect(url_for("student_bookings"))
+
+    booking.status = "Cancelled"
+    slot = booking.slot
+    slot.available_seats += 1
+    if slot.available_seats > 0 and slot.status == "Full":
+        slot.status = "Available"
+
+    db.session.commit()
+    flash("Booking cancelled.")
+    return redirect(url_for("student_bookings"))
+
+
+@app.route("/student/history")
+@login_required
+def student_history():
+    if not is_student():
+        return render_template("403.html"), 403
+
+    bookings = Booking.query.filter_by(student_id=current_user.id).order_by(
+        Booking.booking_date.desc()
+    ).all()
+    return render_template("student_history.html", bookings=bookings)
 
 
 if __name__ == "__main__":

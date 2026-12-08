@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Examination History & Results{% endblock %}
+{% block content %}
+<h2>Examination History & Published Results</h2>
+
+{% for b in bookings %}
+  <div style="border:1px solid #ddd; padding:15px; margin-bottom:15px; border-radius:6px; background:#fafafa;">
+    <h3 style="margin-top:0;">{{ b.slot.examination.name }} ({{ b.slot.examination.course.course_code }})</h3>
+    <p>
+      <strong>Date:</strong> {{ b.slot.date }} ({{ b.slot.start_time }} - {{ b.slot.end_time }}) |
+      <strong>Examiner:</strong> {{ b.slot.examiner.name }} |
+      <strong>Status:</strong> {{ b.status }}
+    </p>
+
+    {% if b.status == 'Completed' %}
+      <p><strong>Final Marks:</strong> {{ b.final_marks }} / {{ b.slot.examination.maximum_marks }}</p>
+      <p><strong>Feedback:</strong> {{ b.feedback or 'No feedback provided.' }}</p>
+
+      {% if b.evaluations %}
+      <table>
+        <tr>
+          <th>Rubric Criterion</th>
+          <th>Marks</th>
+          <th>Remarks</th>
+        </tr>
+        {% for ev in b.evaluations %}
+        <tr>
+          <td>{{ ev.rubric.criterion_name }}</td>
+          <td>{{ ev.marks }} / {{ ev.rubric.maximum_marks }}</td>
+          <td>{{ ev.remarks or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+    {% endif %}
+  </div>
+{% else %}
+  <p>No examination history yet.</p>
+{% endfor %}
+{% endblock %}

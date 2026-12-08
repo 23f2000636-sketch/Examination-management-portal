@@ -58,6 +58,14 @@
     <a href="{{ url_for('examiner_slots') }}">My Slots</a>
     <a href="{{ url_for('examiner_profile') }}">My Profile</a>
   </div>
+  {% elif current_user.is_authenticated and current_user.role == "Student" %}
+  <div class="admin-nav">
+    <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('student_examinations') }}">Examinations</a>
+    <a href="{{ url_for('student_bookings') }}">My Bookings & Schedule</a>
+    <a href="{{ url_for('student_history') }}">History & Results</a>
+    <a href="{{ url_for('student_profile') }}">My Profile</a>
+  </div>
   {% endif %}
 
   <div class="container">

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Available Examinations{% endblock %}
+{% block content %}
+<h2>Examinations</h2>
+
+<form method="GET" action="{{ url_for('student_examinations') }}" style="display:flex; gap:10px; flex-wrap:wrap;">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by exam or course..." style="flex:2;">
+  <select name="course_id" style="flex:1;">
+    <option value="">All Courses</option>
+    {% for c in courses %}
+      <option value="{{ c.id }}" {% if selected_course == (c.id|string) %}selected{% endif %}>{{ c.course_code }} - {{ c.course_name }}</option>
+    {% endfor %}
+  </select>
+  <input type="text" name="exam_type" value="{{ exam_type }}" placeholder="Type (e.g. Viva)" style="flex:1;">
+  <button type="submit" style="margin-top:4px;">Filter</button>
+</form>
+
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Examination</th>
+    <th>Course</th>
+    <th>Type</th>
+    <th>Duration</th>
+    <th>Max Marks</th>
+    <th>Status</th>
+    <th>Slots</th>
+  </tr>
+  {% for e in exams %}
+  <tr>
+    <td>{{ e.id }}</td>
+    <td>{{ e.name }}</td>
+    <td>{{ e.course.course_code }} - {{ e.course.course_name }}</td>
+    <td>{{ e.examination_type }}</td>
+    <td>{{ e.duration }} mins</td>
+    <td>{{ e.maximum_marks }}</td>
+    <td><b>{{ e.status }}</b></td>
+    <td>
+      <a class="btn {{ 'btn-success' if is_booking_open(e) else 'btn-secondary' }}" href="{{ url_for('student_exam_slots', exam_id=e.id) }}">
+        {{ 'Book Slot' if is_booking_open(e) else 'View Slots' }}
+      </a>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8">No matching examinations found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

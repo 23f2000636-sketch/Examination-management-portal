@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My Bookings & Schedule{% endblock %}
+{% block content %}
+<h2>My Bookings & Examination Schedule</h2>
+
+<table>
+  <tr>
+    <th>Booking ID</th>
+    <th>Examination</th>
+    <th>Course</th>
+    <th>Date & Time</th>
+    <th>Examiner</th>
+    <th>Status</th>
+    <th>Action</th>
+  </tr>
+  {% for b in bookings %}
+  <tr>
+    <td>{{ b.id }}</td>
+    <td>{{ b.slot.examination.name }}</td>
+    <td>{{ b.slot.examination.course.course_code }}</td>
+    <td>{{ b.slot.date }} ({{ b.slot.start_time }} - {{ b.slot.end_time }})</td>
+    <td>{{ b.slot.examiner.name }}</td>
+    <td><b>{{ b.status }}</b></td>
+    <td>
+      {% if can_cancel_booking(b) %}
+        <form method="POST" action="{{ url_for('student_cancel_booking', booking_id=b.id) }}" style="display:inline;">
+          <button type="submit" class="btn-danger">Cancel Booking</button>
+        </form>
+      {% else %}
+        -
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">You have not booked any slots yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

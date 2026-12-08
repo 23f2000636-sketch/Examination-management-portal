@@ -2,5 +2,51 @@
 {% block title %}Student Dashboard{% endblock %}
 {% block content %}
 <h2>Student Dashboard</h2>
-<p>Welcome, {{ current_user.name }}!</p>
+<p>Welcome, {{ current_user.name }}! ({{ current_user.department or 'No Department' }})</p>
+
+<div class="grid">
+  <div class="card">
+    <p>Open Examinations</p>
+    <h3>{{ open_exams_count }}</h3>
+    <a href="{{ url_for('student_examinations') }}">Browse Exams</a>
+  </div>
+  <div class="card">
+    <p>Upcoming Schedule</p>
+    <h3>{{ upcoming|length }}</h3>
+    <a href="{{ url_for('student_bookings') }}">View Schedule</a>
+  </div>
+  <div class="card">
+    <p>Completed Exams</p>
+    <h3>{{ completed_count }}</h3>
+    <a href="{{ url_for('student_history') }}">View Results</a>
+  </div>
+  <div class="card">
+    <p>Total Bookings</p>
+    <h3>{{ total_bookings }}</h3>
+  </div>
+</div>
+
+<h3 style="margin-top:25px;">Upcoming Examination Schedule</h3>
+<table>
+  <tr>
+    <th>Examination</th>
+    <th>Course</th>
+    <th>Date</th>
+    <th>Time</th>
+    <th>Examiner</th>
+    <th>Status</th>
+  </tr>
+  {% for b in upcoming %}
+  <tr>
+    <td>{{ b.slot.examination.name }}</td>
+    <td>{{ b.slot.examination.course.course_code }}</td>
+    <td>{{ b.slot.date }}</td>
+    <td>{{ b.slot.start_time }} - {{ b.slot.end_time }}</td>
+    <td>{{ b.slot.examiner.name }}</td>
+    <td>{{ b.status }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No upcoming booked examinations.</td></tr>
+  {% endfor %}
+</table>
 {% endblock %}

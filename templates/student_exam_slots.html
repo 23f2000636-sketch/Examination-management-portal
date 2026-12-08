@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Examination Slots{% endblock %}
+{% block content %}
+<h2>Slots for: {{ exam.name }}</h2>
+<p><strong>Course:</strong> {{ exam.course.course_code }} - {{ exam.course.course_name }} | <strong>Status:</strong> {{ exam.status }}</p>
+{% if exam.slot_booking_end %}
+<p><strong>Booking Deadline:</strong> {{ exam.slot_booking_end.strftime('%Y-%m-%d %H:%M') }}</p>
+{% endif %}
+
+{% if already_booked %}
+  <div class="msg">You already have an active booking for this examination.</div>
+{% elif not booking_open %}
+  <div class="msg">Student slot booking is currently closed for this examination.</div>
+{% endif %}
+
+<table>
+  <tr>
+    <th>Date</th>
+    <th>Time</th>
+    <th>Examiner</th>
+    <th>Available Seats</th>
+    <th>Status</th>
+    <th>Action</th>
+  </tr>
+  {% for slot in slots %}
+  <tr>
+    <td>{{ slot.date }}</td>
+    <td>{{ slot.start_time }} - {{ slot.end_time }}</td>
+    <td>{{ slot.examiner.name }}</td>
+    <td>{{ slot.available_seats }} / {{ slot.maximum_student_capacity }}</td>
+    <td>{{ slot.status }}</td>
+    <td>
+      {% if booking_open and not already_booked and slot.available_seats > 0 and slot.status == 'Available' %}
+        <form method="POST" action="{{ url_for('student_book_slot', slot_id=slot.id) }}" style="display:inline;">
+          <button type="submit" class="btn-success">Book Slot</button>
+        </form>
+      {% elif slot.available_seats <= 0 or slot.status == 'Full' %}
+        Full
+      {% else %}
+        Unavailable
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No slots created for this examination yet.</td></tr>
+  {% endfor %}
+</table>
+<a class="btn btn-secondary" href="{{ url_for('student_examinations') }}">Back to Examinations</a>
+{% endblock %}
