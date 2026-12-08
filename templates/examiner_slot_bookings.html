@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Booked Students{% endblock %}
+{% block content %}
+<h2>Students Booked for Slot #{{ slot.id }}</h2>
+<p><strong>Examination:</strong> {{ slot.examination.name }} | <strong>Date:</strong> {{ slot.date }} ({{ slot.start_time }} - {{ slot.end_time }})</p>
+
+<table>
+  <tr>
+    <th>Booking ID</th>
+    <th>Student</th>
+    <th>Email</th>
+    <th>Status</th>
+    <th>Final Marks</th>
+    <th>Action</th>
+  </tr>
+  {% for b in bookings %}
+  <tr>
+    <td>{{ b.id }}</td>
+    <td>{{ b.student.name }}</td>
+    <td>{{ b.student.email }}</td>
+    <td>{{ b.status }}</td>
+    <td>{{ b.final_marks if b.final_marks is not none else '-' }}</td>
+    <td>
+      {% if b.status != 'Cancelled' %}
+        <a class="btn btn-success" href="{{ url_for('examiner_evaluate_booking', booking_id=b.id) }}">
+          {{ 'Edit Evaluation' if b.status == 'Completed' else 'Evaluate' }}
+        </a>
+      {% else %}
+        Cancelled
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No students have booked this slot yet.</td></tr>
+  {% endfor %}
+</table>
+<a class="btn btn-secondary" href="{{ url_for('examiner_slots') }}">Back to Slots</a>
+{% endblock %}

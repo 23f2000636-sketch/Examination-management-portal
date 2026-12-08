@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}My Examination Slots{% endblock %}
+{% block content %}
+<h2>Create & Manage Examination Slots</h2>
+
+{% if open_exams %}
+<form method="POST">
+  <label>Examination (Slot Creation Open)</label>
+  <select name="examination_id" required>
+    {% for e in open_exams %}
+      <option value="{{ e.id }}">{{ e.course.course_code }} - {{ e.name }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Date</label>
+  <input type="date" name="date" required>
+
+  <label>Start Time</label>
+  <input type="time" name="start_time" required>
+
+  <label>End Time</label>
+  <input type="time" name="end_time" required>
+
+  <label>Maximum Student Capacity</label>
+  <input type="number" name="maximum_student_capacity" min="1" value="10" required>
+
+  <button type="submit">Create Slot</button>
+</form>
+{% else %}
+<p class="msg">No assigned examinations currently have Slot Creation open.</p>
+{% endif %}
+
+<h3 style="margin-top:25px;">My Created Slots</h3>
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Examination</th>
+    <th>Date</th>
+    <th>Time</th>
+    <th>Seats (Avail / Max)</th>
+    <th>Status</th>
+    <th>Actions</th>
+  </tr>
+  {% for slot in my_slots %}
+  <tr>
+    <td>{{ slot.id }}</td>
+    <td>{{ slot.examination.name }}</td>
+    <td>{{ slot.date }}</td>
+    <td>{{ slot.start_time }} - {{ slot.end_time }}</td>
+    <td>{{ slot.available_seats }} / {{ slot.maximum_student_capacity }}</td>
+    <td>{{ slot.status }}</td>
+    <td>
+      <a class="btn" href="{{ url_for('examiner_slot_bookings', slot_id=slot.id) }}">Booked Students</a>
+      {% if can_modify_slot(slot) %}
+        <a class="btn btn-warning" href="{{ url_for('examiner_edit_slot', slot_id=slot.id) }}">Edit</a>
+        <form method="POST" action="{{ url_for('examiner_delete_slot', slot_id=slot.id) }}" style="display:inline;">
+          <button class="btn-danger" type="submit">Delete</button>
+        </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">No slots created yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

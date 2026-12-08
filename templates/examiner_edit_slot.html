@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Edit Slot{% endblock %}
+{% block content %}
+<h2>Edit Examination Slot #{{ slot.id }}</h2>
+<p><strong>Examination:</strong> {{ slot.examination.name }}</p>
+
+<form method="POST">
+  <label>Date</label>
+  <input type="date" name="date" value="{{ slot.date.strftime('%Y-%m-%d') }}" required>
+
+  <label>Start Time</label>
+  <input type="time" name="start_time" value="{{ slot.start_time.strftime('%H:%M') }}" required>
+
+  <label>End Time</label>
+  <input type="time" name="end_time" value="{{ slot.end_time.strftime('%H:%M') }}" required>
+
+  <label>Maximum Student Capacity</label>
+  <input type="number" name="maximum_student_capacity" min="1" value="{{ slot.maximum_student_capacity }}" required>
+
+  <button type="submit">Save Changes</button>
+  <a class="btn btn-secondary" href="{{ url_for('examiner_slots') }}">Cancel</a>
+</form>
+{% endblock %}

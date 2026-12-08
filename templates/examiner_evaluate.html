@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Evaluate Student{% endblock %}
+{% block content %}
+<h2>Evaluate Student: {{ booking.student.name }}</h2>
+<p><strong>Examination:</strong> {{ exam.name }} (Max Marks: {{ exam.maximum_marks }})</p>
+
+<form method="POST">
+  {% if rubrics %}
+    <h3>Rubric Marks</h3>
+    {% for r in rubrics %}
+      {% set prev = existing_map.get(r.id) %}
+      <div style="border:1px solid #ddd; padding:12px; margin-bottom:12px; border-radius:4px;">
+        <strong>{{ r.criterion_name }}</strong> (Max: {{ r.maximum_marks }})
+        {% if r.description %}<p style="margin:4px 0; color:#555;">{{ r.description }}</p>{% endif %}
+
+        <label>Marks</label>
+        <input type="number" step="0.5" min="0" max="{{ r.maximum_marks }}" name="marks_{{ r.id }}" value="{{ prev.marks if prev else '' }}" required>
+
+        <label>Remarks</label>
+        <input type="text" name="remarks_{{ r.id }}" value="{{ prev.remarks if prev and prev.remarks else '' }}">
+      </div>
+    {% endfor %}
+  {% else %}
+    <label>Final Marks (Max: {{ exam.maximum_marks }})</label>
+    <input type="number" step="0.5" min="0" max="{{ exam.maximum_marks }}" name="final_marks" value="{{ booking.final_marks if booking.final_marks is not none else '' }}" required>
+  {% endif %}
+
+  <label>Overall Feedback</label>
+  <textarea name="feedback" rows="3">{{ booking.feedback or '' }}</textarea>
+
+  <button type="submit" class="btn-success">Submit Evaluation</button>
+  <a class="btn btn-secondary" href="{{ url_for('examiner_slot_bookings', slot_id=booking.slot_id) }}">Cancel</a>
+</form>
+{% endblock %}

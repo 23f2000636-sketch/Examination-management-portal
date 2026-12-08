@@ -52,6 +52,12 @@
     <a href="{{ url_for('admin_history') }}">History</a>
     <a href="{{ url_for('admin_search') }}">Search</a>
   </div>
+  {% elif current_user.is_authenticated and current_user.role == "Examiner" %}
+  <div class="admin-nav">
+    <a href="{{ url_for('examiner_dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('examiner_slots') }}">My Slots</a>
+    <a href="{{ url_for('examiner_profile') }}">My Profile</a>
+  </div>
   {% endif %}
 
   <div class="container">

@@ -2,5 +2,49 @@
 {% block title %}Examiner Dashboard{% endblock %}
 {% block content %}
 <h2>Examiner Dashboard</h2>
-<p>Welcome, {{ current_user.name }}!</p>
+<p>Welcome, {{ current_user.name }}! ({{ current_user.department or 'No Department' }})</p>
+
+<div class="grid">
+  <div class="card">
+    <p>Assigned Examinations</p>
+    <h3>{{ assigned_exams|length }}</h3>
+  </div>
+  <div class="card">
+    <p>Created Slots</p>
+    <h3>{{ my_slots|length }}</h3>
+    <a href="{{ url_for('examiner_slots') }}">Manage Slots</a>
+  </div>
+  <div class="card">
+    <p>Students Booked</p>
+    <h3>{{ booked_count }}</h3>
+  </div>
+  <div class="card">
+    <p>Pending Evaluations</p>
+    <h3>{{ pending_evaluations }}</h3>
+  </div>
+</div>
+
+<h3 style="margin-top:25px;">Assigned Examinations</h3>
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Course</th>
+    <th>Type</th>
+    <th>Max Marks</th>
+    <th>Status</th>
+  </tr>
+  {% for e in assigned_exams %}
+  <tr>
+    <td>{{ e.id }}</td>
+    <td>{{ e.name }}</td>
+    <td>{{ e.course.course_code }}</td>
+    <td>{{ e.examination_type }}</td>
+    <td>{{ e.maximum_marks }}</td>
+    <td>{{ e.status }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No examinations assigned yet.</td></tr>
+  {% endfor %}
+</table>
 {% endblock %}
