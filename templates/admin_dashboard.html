@@ -3,4 +3,42 @@
 {% block content %}
 <h2>Admin Dashboard</h2>
 <p>Welcome, {{ current_user.name }}!</p>
+
+<form method="GET" action="{{ url_for('admin_search') }}" style="display:flex; gap:10px; margin-bottom:20px;">
+  <input type="text" name="q" placeholder="Search students, examiners, exams, or bookings by name or ID...">
+  <button type="submit" style="margin-top:4px;">Search</button>
+</form>
+
+<div class="grid">
+  <div class="card">
+    <p>Total Courses</p>
+    <h3>{{ counts.courses }}</h3>
+    <a href="{{ url_for('admin_courses') }}">Manage</a>
+  </div>
+  <div class="card">
+    <p>Total Examinations</p>
+    <h3>{{ counts.examinations }}</h3>
+    <a href="{{ url_for('admin_examinations') }}">Manage</a>
+  </div>
+  <div class="card">
+    <p>Total Examiners</p>
+    <h3>{{ counts.examiners }}</h3>
+    <a href="{{ url_for('admin_examiners') }}">Manage</a>
+  </div>
+  <div class="card">
+    <p>Total Students</p>
+    <h3>{{ counts.students }}</h3>
+    <a href="{{ url_for('admin_students') }}">View</a>
+  </div>
+  <div class="card">
+    <p>Total Slots</p>
+    <h3>{{ counts.slots }}</h3>
+    <a href="{{ url_for('admin_slots') }}">View</a>
+  </div>
+  <div class="card">
+    <p>Total Bookings</p>
+    <h3>{{ counts.bookings }}</h3>
+    <a href="{{ url_for('admin_bookings') }}">Manage</a>
+  </div>
+</div>
 {% endblock %}

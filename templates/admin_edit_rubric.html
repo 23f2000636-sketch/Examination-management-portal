@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Edit Rubric{% endblock %}
+{% block content %}
+<h2>Edit Rubric</h2>
+<form method="POST">
+  <label>Criterion Name</label>
+  <input type="text" name="criterion_name" value="{{ rubric.criterion_name }}" required>
+
+  <label>Maximum Marks</label>
+  <input type="number" step="0.5" name="maximum_marks" value="{{ rubric.maximum_marks }}" required>
+
+  <label>Weightage</label>
+  <input type="number" step="0.5" name="weightage" value="{{ rubric.weightage or '' }}">
+
+  <label>Description</label>
+  <textarea name="description" rows="2">{{ rubric.description or '' }}</textarea>
+
+  <button type="submit">Save Rubric</button>
+  <a class="btn btn-secondary" href="{{ url_for('admin_rubrics', exam_id=rubric.examination_id) }}">Cancel</a>
+</form>
+{% endblock %}

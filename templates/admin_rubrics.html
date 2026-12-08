@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Examination Rubrics{% endblock %}
+{% block content %}
+<h2>Rubrics for: {{ exam.name }}</h2>
+
+<form method="POST">
+  <label>Criterion Name</label>
+  <input type="text" name="criterion_name" required>
+
+  <label>Maximum Marks</label>
+  <input type="number" step="0.5" name="maximum_marks" required>
+
+  <label>Weightage (optional)</label>
+  <input type="number" step="0.5" name="weightage">
+
+  <label>Description</label>
+  <textarea name="description" rows="2"></textarea>
+
+  <button type="submit">Add Rubric</button>
+  <a class="btn btn-secondary" href="{{ url_for('admin_examinations') }}">Back to Examinations</a>
+</form>
+
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Criterion</th>
+    <th>Max Marks</th>
+    <th>Weightage</th>
+    <th>Description</th>
+    <th>Actions</th>
+  </tr>
+  {% for r in rubrics %}
+  <tr>
+    <td>{{ r.id }}</td>
+    <td>{{ r.criterion_name }}</td>
+    <td>{{ r.maximum_marks }}</td>
+    <td>{{ r.weightage or '-' }}</td>
+    <td>{{ r.description or '-' }}</td>
+    <td>
+      <a class="btn btn-warning" href="{{ url_for('admin_edit_rubric', rubric_id=r.id) }}">Edit</a>
+      <form method="POST" action="{{ url_for('admin_delete_rubric', rubric_id=r.id) }}" style="display:inline;">
+        <button class="btn-danger" type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

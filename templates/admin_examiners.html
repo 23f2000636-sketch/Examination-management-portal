@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Manage Examiners{% endblock %}
+{% block content %}
+<h2>Manage Examiners</h2>
+
+<form method="POST">
+  <label>Full Name</label>
+  <input type="text" name="name" required>
+
+  <label>Email</label>
+  <input type="email" name="email" required>
+
+  <label>Department</label>
+  <input type="text" name="department">
+
+  <label>Contact Details</label>
+  <input type="text" name="contact_details">
+
+  <label>Password</label>
+  <input type="password" name="password" required>
+
+  <button type="submit">Add Examiner</button>
+</form>
+
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Department</th>
+    <th>Approved</th>
+    <th>Active</th>
+    <th>Actions</th>
+  </tr>
+  {% for ex in examiners %}
+  <tr>
+    <td>{{ ex.id }}</td>
+    <td>{{ ex.name }}</td>
+    <td>{{ ex.email }}</td>
+    <td>{{ ex.department or '-' }}</td>
+    <td>{{ 'Yes' if ex.is_approved else 'Pending' }}</td>
+    <td>{{ 'Active' if ex.is_active else 'Deactivated' }}</td>
+    <td>
+      {% if not ex.is_approved %}
+      <form method="POST" action="{{ url_for('admin_approve_examiner', user_id=ex.id) }}" style="display:inline;">
+        <button class="btn-success" type="submit">Approve</button>
+      </form>
+      {% endif %}
+      <form method="POST" action="{{ url_for('admin_toggle_examiner', user_id=ex.id) }}" style="display:inline;">
+        <button class="btn-danger" type="submit">{{ 'Deactivate' if ex.is_active else 'Activate' }}</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

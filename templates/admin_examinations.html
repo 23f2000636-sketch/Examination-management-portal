@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Manage Examinations{% endblock %}
+{% block content %}
+<h2>Manage Examinations</h2>
+
+<form method="POST">
+  <label>Course</label>
+  <select name="course_id" required>
+    {% for c in courses %}
+      <option value="{{ c.id }}">{{ c.course_code }} - {{ c.course_name }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Assigned Examiner</label>
+  <select name="examiner_id">
+    <option value="">-- Optional --</option>
+    {% for ex in examiners %}
+      <option value="{{ ex.id }}">{{ ex.name }} ({{ ex.department or 'N/A' }})</option>
+    {% endfor %}
+  </select>
+
+  <label>Examination Name</label>
+  <input type="text" name="name" required>
+
+  <label>Examination Type (e.g., Viva, Practical, Written)</label>
+  <input type="text" name="examination_type" required>
+
+  <label>Duration (minutes)</label>
+  <input type="number" name="duration" value="60" required>
+
+  <label>Maximum Marks</label>
+  <input type="number" step="0.5" name="maximum_marks" value="100" required>
+
+  <label>Slot Creation Start</label>
+  <input type="datetime-local" name="slot_creation_start">
+
+  <label>Slot Creation End</label>
+  <input type="datetime-local" name="slot_creation_end">
+
+  <label>Student Booking Start</label>
+  <input type="datetime-local" name="slot_booking_start">
+
+  <label>Student Booking End</label>
+  <input type="datetime-local" name="slot_booking_end">
+
+  <label>Initial Status</label>
+  <select name="status">
+    <option value="Draft">Draft</option>
+    <option value="Slot Creation">Slot Creation</option>
+    <option value="Booking Open">Booking Open</option>
+    <option value="Closed">Closed</option>
+    <option value="Completed">Completed</option>
+  </select>
+
+  <button type="submit">Create Examination</button>
+</form>
+
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Course</th>
+    <th>Examiner</th>
+    <th>Status</th>
+    <th>Actions</th>
+  </tr>
+  {% for e in exams %}
+  <tr>
+    <td>{{ e.id }}</td>
+    <td>{{ e.name }} ({{ e.examination_type }})</td>
+    <td>{{ e.course.course_code }}</td>
+    <td>{{ e.assigned_examiner.name if e.assigned_examiner else 'Unassigned' }}</td>
+    <td><b>{{ e.status }}</b></td>
+    <td>
+      <form method="POST" action="{{ url_for('admin_set_exam_status', exam_id=e.id) }}" style="display:inline;">
+        <input type="hidden" name="status" value="Slot Creation">
+        <button class="btn-success" type="submit">Open Slot Creation</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin_set_exam_status', exam_id=e.id) }}" style="display:inline;">
+        <input type="hidden" name="status" value="Booking Open">
+        <button type="submit">Open Booking</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin_set_exam_status', exam_id=e.id) }}" style="display:inline;">
+        <input type="hidden" name="status" value="Closed">
+        <button class="btn-secondary" type="submit">Close</button>
+      </form>
+      <a class="btn btn-warning" href="{{ url_for('admin_rubrics', exam_id=e.id) }}">Rubrics</a>
+      <a class="btn btn-warning" href="{{ url_for('admin_edit_exam', exam_id=e.id) }}">Edit</a>
+      <form method="POST" action="{{ url_for('admin_delete_exam', exam_id=e.id) }}" style="display:inline;">
+        <button class="btn-danger" type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

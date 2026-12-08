@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h2>Search Portal Records</h2>
+<form method="GET" action="{{ url_for('admin_search') }}" style="display:flex; gap:10px;">
+  <input type="text" name="q" value="{{ q }}" placeholder="Enter name or ID..." required>
+  <button type="submit" style="margin-top:4px;">Search</button>
+</form>
+
+{% if q %}
+  <h3>Students ({{ students|length }})</h3>
+  <ul>
+    {% for s in students %}
+      <li>ID {{ s.id }}: {{ s.name }} ({{ s.email }})</li>
+    {% else %}
+      <li>No matching students.</li>
+    {% endfor %}
+  </ul>
+
+  <h3>Examiners ({{ examiners|length }})</h3>
+  <ul>
+    {% for ex in examiners %}
+      <li>ID {{ ex.id }}: {{ ex.name }} ({{ ex.email }})</li>
+    {% else %}
+      <li>No matching examiners.</li>
+    {% endfor %}
+  </ul>
+
+  <h3>Examinations ({{ examinations|length }})</h3>
+  <ul>
+    {% for e in examinations %}
+      <li>ID {{ e.id }}: {{ e.name }} - {{ e.status }}</li>
+    {% else %}
+      <li>No matching examinations.</li>
+    {% endfor %}
+  </ul>
+
+  <h3>Bookings ({{ bookings|length }})</h3>
+  <ul>
+    {% for b in bookings %}
+      <li>Booking #{{ b.id }} - {{ b.student.name }} - {{ b.slot.examination.name }} ({{ b.status }})</li>
+    {% else %}
+      <li>No matching bookings.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

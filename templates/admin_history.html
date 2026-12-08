@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h2>Historical Examination & Booking Records</h2>
+
+<h3>Examinations</h3>
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Course</th>
+    <th>Examiner</th>
+    <th>Status</th>
+  </tr>
+  {% for e in examinations %}
+  <tr>
+    <td>{{ e.id }}</td>
+    <td>{{ e.name }}</td>
+    <td>{{ e.course.course_code }}</td>
+    <td>{{ e.assigned_examiner.name if e.assigned_examiner else '-' }}</td>
+    <td>{{ e.status }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3 style="margin-top:25px;">Booking Records</h3>
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Student</th>
+    <th>Examination</th>
+    <th>Slot</th>
+    <th>Status</th>
+    <th>Final Marks</th>
+    <th>Feedback</th>
+  </tr>
+  {% for b in bookings %}
+  <tr>
+    <td>{{ b.id }}</td>
+    <td>{{ b.student.name }}</td>
+    <td>{{ b.slot.examination.name }}</td>
+    <td>{{ b.slot.date }} {{ b.slot.start_time }}</td>
+    <td>{{ b.status }}</td>
+    <td>{{ b.final_marks if b.final_marks is not none else '-' }}</td>
+    <td>{{ b.feedback or '-' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

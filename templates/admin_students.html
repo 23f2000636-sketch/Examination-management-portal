@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}All Students{% endblock %}
+{% block content %}
+<h2>Registered Students</h2>
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Department</th>
+    <th>Contact</th>
+    <th>Status</th>
+  </tr>
+  {% for s in students %}
+  <tr>
+    <td>{{ s.id }}</td>
+    <td>{{ s.name }}</td>
+    <td>{{ s.email }}</td>
+    <td>{{ s.department or '-' }}</td>
+    <td>{{ s.contact_details or '-' }}</td>
+    <td>{{ 'Active' if s.is_active else 'Inactive' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
