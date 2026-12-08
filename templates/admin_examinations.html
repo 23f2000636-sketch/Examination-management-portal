@@ -84,6 +84,10 @@
         <input type="hidden" name="status" value="Closed">
         <button class="btn-secondary" type="submit">Close</button>
       </form>
+      <form method="POST" action="{{ url_for('admin_set_exam_status', exam_id=e.id) }}" style="display:inline;">
+        <input type="hidden" name="status" value="Completed">
+        <button class="btn-success" type="submit">Complete</button>
+      </form>
       <a class="btn btn-warning" href="{{ url_for('admin_rubrics', exam_id=e.id) }}">Rubrics</a>
       <a class="btn btn-warning" href="{{ url_for('admin_edit_exam', exam_id=e.id) }}">Edit</a>
       <form method="POST" action="{{ url_for('admin_delete_exam', exam_id=e.id) }}" style="display:inline;">

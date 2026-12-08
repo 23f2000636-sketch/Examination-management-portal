@@ -10,6 +10,7 @@
     <th>Department</th>
     <th>Contact</th>
     <th>Status</th>
+    <th>History</th>
   </tr>
   {% for s in students %}
   <tr>
@@ -19,6 +20,9 @@
     <td>{{ s.department or '-' }}</td>
     <td>{{ s.contact_details or '-' }}</td>
     <td>{{ 'Active' if s.is_active else 'Inactive' }}</td>
+    <td>
+      <a class="btn" href="{{ url_for('admin_student_history', student_id=s.id) }}">View History</a>
+    </td>
   </tr>
   {% endfor %}
 </table>

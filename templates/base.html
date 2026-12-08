@@ -56,6 +56,7 @@
   <div class="admin-nav">
     <a href="{{ url_for('examiner_dashboard') }}">Dashboard</a>
     <a href="{{ url_for('examiner_slots') }}">My Slots</a>
+    <a href="{{ url_for('examiner_bookings') }}">Booked Students</a>
     <a href="{{ url_for('examiner_profile') }}">My Profile</a>
   </div>
   {% elif current_user.is_authenticated and current_user.role == "Student" %}

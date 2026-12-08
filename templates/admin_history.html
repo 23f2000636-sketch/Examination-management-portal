@@ -18,18 +18,20 @@
     <td>{{ e.name }}</td>
     <td>{{ e.course.course_code }}</td>
     <td>{{ e.assigned_examiner.name if e.assigned_examiner else '-' }}</td>
-    <td>{{ e.status }}</td>
+    <td><b>{{ e.status }}</b></td>
   </tr>
   {% endfor %}
 </table>
 
-<h3 style="margin-top:25px;">Booking Records</h3>
+<h3 style="margin-top:25px;">Booking & Evaluation Records</h3>
 <table>
   <tr>
     <th>ID</th>
     <th>Student</th>
     <th>Examination</th>
+    <th>Examiner</th>
     <th>Slot</th>
+    <th>Booked On</th>
     <th>Status</th>
     <th>Final Marks</th>
     <th>Feedback</th>
@@ -39,8 +41,10 @@
     <td>{{ b.id }}</td>
     <td>{{ b.student.name }}</td>
     <td>{{ b.slot.examination.name }}</td>
+    <td>{{ b.slot.examiner.name }}</td>
     <td>{{ b.slot.date }} {{ b.slot.start_time }}</td>
-    <td>{{ b.status }}</td>
+    <td>{{ b.booking_date.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td><b>{{ b.status }}</b></td>
     <td>{{ b.final_marks if b.final_marks is not none else '-' }}</td>
     <td>{{ b.feedback or '-' }}</td>
   </tr>

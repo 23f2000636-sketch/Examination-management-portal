@@ -529,6 +529,19 @@ def admin_students():
     return render_template("admin_students.html", students=students)
 
 
+@app.route("/admin/students/<int:student_id>/history")
+@login_required
+def admin_student_history(student_id):
+    if current_user.role != "Admin":
+        return render_template("403.html"), 403
+
+    student = db.get_or_404(User, student_id)
+    bookings = Booking.query.filter_by(student_id=student.id).order_by(
+        Booking.booking_date.desc()
+    ).all()
+    return render_template("admin_student_history.html", student=student, bookings=bookings)
+
+
 # --- Slots & Bookings ---
 @app.route("/admin/slots")
 @login_required
@@ -810,6 +823,22 @@ def examiner_slots():
         open_exams=open_exams,
         can_modify_slot=can_modify_slot,
     )
+
+
+@app.route("/examiner/bookings")
+@login_required
+def examiner_bookings():
+    if not is_approved_examiner():
+        return render_template("403.html"), 403
+
+    my_slots = ExaminationSlot.query.filter_by(examiner_id=current_user.id).order_by(
+        ExaminationSlot.date.asc(), ExaminationSlot.start_time.asc()
+    ).all()
+    bookings = []
+    for slot in my_slots:
+        for b in slot.bookings:
+            bookings.append(b)
+    return render_template("examiner_bookings.html", bookings=bookings)
 
 
 @app.route("/examiner/slots/<int:slot_id>/edit", methods=["GET", "POST"])
